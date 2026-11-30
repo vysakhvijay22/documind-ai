@@ -4,6 +4,12 @@ DocuMind AI is a document question-answering app built with Python, LangChain,
 Hugging Face embeddings, FAISS, and Streamlit. Upload text-based PDFs, ask a
 question, and open the source passage to check the answer against its page.
 
+## Sample walkthrough
+
+1. Open DocuMind and select **Load sample PDF** to index the fictional [Harbor Bike Club guide](demo/Harbor_Bike_Club.pdf).
+2. In **Passage search** mode, select **How far in advance should I cancel a workshop booking?** This mode runs without an OpenAI key.
+3. Open the result labelled **page 2** to verify the policy. Bookings should be cancelled **at least 24 hours before the workshop starts**.
+
 ## Try it locally
 
 Open this folder in VS Code and use its terminal. Python 3.12 is recommended.
@@ -21,13 +27,11 @@ In Windows PowerShell, create the environment with `py -3.12 -m venv .venv` and
 activate it with `.venv\Scripts\Activate.ps1`. If you already have the project
 folder, start at the virtual environment step.
 
-1. Select **Load sample PDF** in the sidebar. The first index build downloads
-   the embedding model from Hugging Face.
-2. Click **How far in advance should I cancel a workshop booking?** Open the
-   matching passage on page 2 to verify the 24-hour policy.
-3. For generated answers, select **AI answer** and enter your own OpenAI API
-   key in the password field. You can also copy `.env.example` to `.env` and
-   set `OPENAI_API_KEY` there for local use. OpenAI API usage may incur charges.
+The first index build downloads the embedding model from Hugging Face.
+
+For generated answers, select **AI answer** and enter your OpenAI API key in
+the password field. You can also copy `.env.example` to `.env` and set
+`OPENAI_API_KEY` there for local use. OpenAI API usage may incur charges.
 
 | Try asking | Where to look |
 | --- | --- |
@@ -56,6 +60,15 @@ Scanned pages need OCR before upload. Passage search always returns the
 nearest passages, so check their relevance. Generated answers can still
 misread a source even when they cite a valid page.
 
+## Code tour
+
+| File | What to look for |
+| --- | --- |
+| [app.py](app.py) | Streamlit interface, session state, and expandable source passages |
+| [documind/retrieval.py](documind/retrieval.py) | PDF ingestion, page metadata, chunking, and FAISS search |
+| [documind/answers.py](documind/answers.py) | Follow-up rewriting, structured answers, and citation checks |
+| [tests/test_documind.py](tests/test_documind.py) | PDF parsing, attribution, and deterministic retrieval and answer tests |
+
 ## Checks
 
 ```bash
@@ -65,6 +78,15 @@ python -m unittest discover -s tests -v
 These tests cover PDF ingestion, page attribution, FAISS retrieval, follow-up
 rewriting, and citation validation with deterministic embeddings and a mock
 chat model. No API key or embedding-model download is needed for the tests.
+
+## Manual evaluation
+
+The sample questions above cover direct answers, a follow-up, and a question
+with no supporting evidence. For each answerable question, record whether
+the expected page appears among the four retrieved passages. For generated
+answers, check whether the cited passage supports the answer and whether the
+app abstains when the PDF lacks the requested information. The automated
+tests use a mock chat model. Real-model evaluation results are pending.
 
 ## Host it
 
